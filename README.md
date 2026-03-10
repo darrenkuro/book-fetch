@@ -1,4 +1,4 @@
-<h1 align="center">book-fetch</h1>
+<h1 align="center">book-meta</h1>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
@@ -12,7 +12,7 @@
 
 ## Overview
 
-`@darrenkuro/book-fetch` queries multiple book APIs in parallel, normalizes the results into a unified format, scores them against your search query, and deduplicates across providers. All error handling uses `neverthrow` Result types -- no thrown exceptions.
+`@darrenkuro/book-meta` queries multiple book APIs in parallel, normalizes the results into a unified format, scores them against your search query, and deduplicates across providers. All error handling uses `neverthrow` Result types -- no thrown exceptions.
 
 Personal-use package. Not intended for general consumption.
 
@@ -41,7 +41,7 @@ At least one field is required.
 | `googleApiKey` | `string?` | `''` |
 | `maxResults` | `number?` | `10` |
 | `timeout` | `number?` | `10000` |
-| `userAgent` | `string?` | `'book-fetch/0.1.0'` |
+| `userAgent` | `string?` | `'book-meta/0.1.0'` |
 
 ### Scoring
 
@@ -79,11 +79,11 @@ src/
 ## Usage
 
 ```bash
-pnpm add @darrenkuro/book-fetch
+pnpm add @darrenkuro/book-meta
 ```
 
 ```typescript
-import { searchBooks } from '@darrenkuro/book-fetch';
+import { searchBooks } from '@darrenkuro/book-meta';
 
 const result = await searchBooks({ title: 'The Great Gatsby', author: 'Fitzgerald' });
 

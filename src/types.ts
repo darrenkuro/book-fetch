@@ -47,5 +47,5 @@ export const DEFAULT_OPTIONS: Required<SearchOptions> = {
   googleApiKey: '',
   maxResults: 10,
   timeout: 10000,
-  userAgent: 'book-fetch/0.1.0',
+  userAgent: 'book-meta/0.1.0',
 };
