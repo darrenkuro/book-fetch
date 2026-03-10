@@ -1,15 +1,21 @@
-import { ok, err, type Result } from 'neverthrow';
-import type { BookResult, BookFetchError, SearchQuery, SearchOptions, Provider } from './types.js';
-import { DEFAULT_OPTIONS } from './types.js';
-import { rankAndDeduplicate } from './scoring.js';
-import { fetchOpenLibrary } from './providers/open-library.js';
-import { fetchGoogleBooks } from './providers/google-books.js';
+import { type Result, err, ok } from "neverthrow";
+import { fetchGoogleBooks } from "./providers/google-books.js";
+import { fetchOpenLibrary } from "./providers/open-library.js";
+import { rankAndDeduplicate } from "./scoring.js";
+import type {
+  BookFetchError,
+  BookResult,
+  Provider,
+  SearchOptions,
+  SearchQuery,
+} from "./types.js";
+import { DEFAULT_OPTIONS } from "./types.js";
 
 const validateQuery = (query: SearchQuery): Result<void, BookFetchError> => {
   if (!query.title && !query.author && !query.isbn) {
     return err({
-      type: 'INVALID_QUERY',
-      message: 'At least one of title, author, or isbn must be provided',
+      type: "INVALID_QUERY",
+      message: "At least one of title, author, or isbn must be provided",
     });
   }
   return ok(undefined);
@@ -54,13 +60,13 @@ export const searchBooks = async (
   const allResults: BookResult[] = [];
   const errors: Array<{ provider: Provider; message: string }> = [];
 
-  const providerNames: Provider[] = ['open-library', 'google-books'];
+  const providerNames: Provider[] = ["open-library", "google-books"];
 
   for (let i = 0; i < settled.length; i++) {
     const result = settled[i]!;
     const provider = providerNames[i]!;
 
-    if (result.status === 'rejected') {
+    if (result.status === "rejected") {
       errors.push({ provider, message: String(result.reason) });
       continue;
     }
@@ -70,9 +76,10 @@ export const searchBooks = async (
       const errorObj = providerResult.error;
       errors.push({
         provider,
-        message: errorObj.type === 'ALL_PROVIDERS_FAILED'
-          ? 'Provider failed'
-          : errorObj.message,
+        message:
+          errorObj.type === "ALL_PROVIDERS_FAILED"
+            ? "Provider failed"
+            : errorObj.message,
       });
       continue;
     }
@@ -82,7 +89,7 @@ export const searchBooks = async (
 
   if (allResults.length === 0 && errors.length > 0) {
     return err({
-      type: 'ALL_PROVIDERS_FAILED',
+      type: "ALL_PROVIDERS_FAILED",
       errors,
     });
   }

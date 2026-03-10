@@ -11,7 +11,7 @@ export type SearchOptions = {
   userAgent?: string;
 };
 
-export type Provider = 'open-library' | 'google-books';
+export type Provider = "open-library" | "google-books";
 
 export type CoverImage = {
   small?: string;
@@ -38,14 +38,17 @@ export type BookResult = {
 };
 
 export type BookFetchError =
-  | { type: 'INVALID_QUERY'; message: string }
-  | { type: 'NETWORK_ERROR'; provider: Provider; message: string }
-  | { type: 'PARSE_ERROR'; provider: Provider; message: string }
-  | { type: 'ALL_PROVIDERS_FAILED'; errors: Array<{ provider: Provider; message: string }> };
+  | { type: "INVALID_QUERY"; message: string }
+  | { type: "NETWORK_ERROR"; provider: Provider; message: string }
+  | { type: "PARSE_ERROR"; provider: Provider; message: string }
+  | {
+      type: "ALL_PROVIDERS_FAILED";
+      errors: Array<{ provider: Provider; message: string }>;
+    };
 
 export const DEFAULT_OPTIONS: Required<SearchOptions> = {
-  googleApiKey: '',
+  googleApiKey: "",
   maxResults: 10,
   timeout: 10000,
-  userAgent: 'book-meta/0.1.0',
+  userAgent: "book-meta/0.1.0",
 };

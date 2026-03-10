@@ -1,6 +1,7 @@
-import type { BookResult, SearchQuery } from './types.js';
+import type { BookResult, SearchQuery } from "./types.js";
 
-const normalize = (s: string): string => s.toLowerCase().trim().replace(/\s+/g, ' ');
+const normalize = (s: string): string =>
+  s.toLowerCase().trim().replace(/\s+/g, " ");
 
 const getBigrams = (s: string): string[] => {
   const bigrams: string[] = [];
@@ -46,12 +47,12 @@ export const diceSimilarity = (a: string, b: string): number => {
 const WEIGHTS = {
   title: 0.45,
   author: 0.25,
-  isbn: 0.20,
+  isbn: 0.2,
   provider: 0.05,
   date: 0.05,
 } as const;
 
-const stripHyphens = (s: string): string => s.replace(/-/g, '');
+const stripHyphens = (s: string): string => s.replace(/-/g, "");
 
 export const scoreResult = (result: BookResult, query: SearchQuery): number => {
   const components: { weight: number; score: number }[] = [];
@@ -66,14 +67,18 @@ export const scoreResult = (result: BookResult, query: SearchQuery): number => {
   if (query.author) {
     components.push({
       weight: WEIGHTS.author,
-      score: diceSimilarity(query.author, result.authors.join(' ')),
+      score: diceSimilarity(query.author, result.authors.join(" ")),
     });
   }
 
   if (query.isbn) {
     const normalizedQuery = stripHyphens(query.isbn);
-    const matchesIsbn13 = result.isbn13 ? stripHyphens(result.isbn13) === normalizedQuery : false;
-    const matchesIsbn10 = result.isbn10 ? stripHyphens(result.isbn10) === normalizedQuery : false;
+    const matchesIsbn13 = result.isbn13
+      ? stripHyphens(result.isbn13) === normalizedQuery
+      : false;
+    const matchesIsbn10 = result.isbn10
+      ? stripHyphens(result.isbn10) === normalizedQuery
+      : false;
     components.push({
       weight: WEIGHTS.isbn,
       score: matchesIsbn13 || matchesIsbn10 ? 1.0 : 0.0,
@@ -88,14 +93,21 @@ export const scoreResult = (result: BookResult, query: SearchQuery): number => {
   const totalWeight = components.reduce((sum, c) => sum + c.weight, 0);
   if (totalWeight === 0) return 0;
 
-  return components.reduce((sum, c) => sum + (c.weight / totalWeight) * c.score, 0);
+  return components.reduce(
+    (sum, c) => sum + (c.weight / totalWeight) * c.score,
+    0,
+  );
 };
 
-const mergeResults = (primary: BookResult, secondary: BookResult): BookResult => ({
+const mergeResults = (
+  primary: BookResult,
+  secondary: BookResult,
+): BookResult => ({
   ...primary,
   subtitle: primary.subtitle ?? secondary.subtitle,
   publishedDate: primary.publishedDate ?? secondary.publishedDate,
-  publishers: primary.publishers.length > 0 ? primary.publishers : secondary.publishers,
+  publishers:
+    primary.publishers.length > 0 ? primary.publishers : secondary.publishers,
   isbn13: primary.isbn13 ?? secondary.isbn13,
   isbn10: primary.isbn10 ?? secondary.isbn10,
   pageCount: primary.pageCount ?? secondary.pageCount,
@@ -144,7 +156,9 @@ export const rankAndDeduplicate = (
   for (const group of isbnGroups.values()) {
     const sorted = group.sort((a, b) => b.score - a.score);
     const primary = sorted[0]!;
-    const result = sorted.slice(1).reduce((acc, r) => mergeResults(acc, r), primary);
+    const result = sorted
+      .slice(1)
+      .reduce((acc, r) => mergeResults(acc, r), primary);
     merged.push(result);
   }
 
@@ -154,8 +168,8 @@ export const rankAndDeduplicate = (
     const isDuplicate = [...merged, ...deduped].some((existing) => {
       const titleSim = diceSimilarity(result.title, existing.title);
       const authorSim = diceSimilarity(
-        result.authors.join(' '),
-        existing.authors.join(' '),
+        result.authors.join(" "),
+        existing.authors.join(" "),
       );
       // Combined similarity > 0.85 means duplicate
       return titleSim > 0.85 && authorSim > 0.85;

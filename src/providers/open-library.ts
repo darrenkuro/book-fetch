@@ -1,11 +1,16 @@
-import { ok, err, type Result } from 'neverthrow';
-import type { BookResult, BookFetchError, SearchQuery, SearchOptions } from '../types.js';
-import { DEFAULT_OPTIONS } from '../types.js';
-import type { OLSearchResponse, OLSearchDoc, OLISBNResponse } from './types.js';
+import { type Result, err, ok } from "neverthrow";
+import type {
+  BookFetchError,
+  BookResult,
+  SearchOptions,
+  SearchQuery,
+} from "../types.js";
+import { DEFAULT_OPTIONS } from "../types.js";
+import type { OLISBNResponse, OLSearchDoc, OLSearchResponse } from "./types.js";
 
-const OL_SEARCH_URL = 'https://openlibrary.org/search.json';
-const OL_ISBN_URL = 'https://openlibrary.org/isbn';
-const OL_COVER_URL = 'https://covers.openlibrary.org/b/id';
+const OL_SEARCH_URL = "https://openlibrary.org/search.json";
+const OL_ISBN_URL = "https://openlibrary.org/isbn";
+const OL_COVER_URL = "https://covers.openlibrary.org/b/id";
 
 const buildCoverUrls = (coverId: number | undefined) => {
   if (coverId === undefined) return {};
@@ -23,8 +28,8 @@ const extractIsbn10 = (isbns: string[] | undefined): string | undefined =>
   isbns?.find((isbn) => isbn.length === 10);
 
 const normalizeSearchDoc = (doc: OLSearchDoc): BookResult => ({
-  provider: 'open-library',
-  title: doc.title ?? 'Unknown Title',
+  provider: "open-library",
+  title: doc.title ?? "Unknown Title",
   subtitle: doc.subtitle,
   authors: doc.author_name ?? [],
   publishedDate: doc.first_publish_year?.toString(),
@@ -37,33 +42,39 @@ const normalizeSearchDoc = (doc: OLSearchDoc): BookResult => ({
   description: undefined,
   covers: buildCoverUrls(doc.cover_i),
   score: 0,
-  providerKey: doc.key ?? '',
+  providerKey: doc.key ?? "",
 });
 
 const extractDescription = (
   desc: string | { value?: string } | undefined,
 ): string | undefined => {
   if (desc === undefined) return undefined;
-  if (typeof desc === 'string') return desc;
+  if (typeof desc === "string") return desc;
   return desc.value;
 };
 
 const normalizeIsbnResponse = (data: OLISBNResponse): BookResult => ({
-  provider: 'open-library',
-  title: data.title ?? 'Unknown Title',
+  provider: "open-library",
+  title: data.title ?? "Unknown Title",
   subtitle: data.subtitle,
-  authors: data.authors?.map((a) => a.name).filter((n): n is string => n !== undefined) ?? [],
+  authors:
+    data.authors
+      ?.map((a) => a.name)
+      .filter((n): n is string => n !== undefined) ?? [],
   publishedDate: data.publish_date,
   publishers: data.publishers ?? [],
   isbn13: data.isbn_13?.[0],
   isbn10: data.isbn_10?.[0],
   pageCount: data.number_of_pages,
   language: undefined,
-  subjects: data.subjects?.map((s) => s.name).filter((n): n is string => n !== undefined) ?? [],
+  subjects:
+    data.subjects
+      ?.map((s) => s.name)
+      .filter((n): n is string => n !== undefined) ?? [],
   description: extractDescription(data.description),
   covers: data.covers?.[0] !== undefined ? buildCoverUrls(data.covers[0]) : {},
   score: 0,
-  providerKey: data.key ?? '',
+  providerKey: data.key ?? "",
 });
 
 const fetchWithTimeout = (
@@ -71,7 +82,7 @@ const fetchWithTimeout = (
   options: { timeout: number; userAgent: string },
 ): Promise<Response> =>
   fetch(url, {
-    headers: { 'User-Agent': options.userAgent },
+    headers: { "User-Agent": options.userAgent },
     signal: AbortSignal.timeout(options.timeout),
   });
 
@@ -85,8 +96,8 @@ const fetchByIsbn = async (
 
     if (!response.ok) {
       return err({
-        type: 'NETWORK_ERROR',
-        provider: 'open-library',
+        type: "NETWORK_ERROR",
+        provider: "open-library",
         message: `ISBN lookup failed with status ${response.status}`,
       });
     }
@@ -95,9 +106,9 @@ const fetchByIsbn = async (
     return ok([normalizeIsbnResponse(data)]);
   } catch (error) {
     return err({
-      type: 'NETWORK_ERROR',
-      provider: 'open-library',
-      message: error instanceof Error ? error.message : 'Unknown error',
+      type: "NETWORK_ERROR",
+      provider: "open-library",
+      message: error instanceof Error ? error.message : "Unknown error",
     });
   }
 };
@@ -108,18 +119,18 @@ const fetchBySearch = async (
 ): Promise<Result<BookResult[], BookFetchError>> => {
   try {
     const params = new URLSearchParams();
-    if (query.title) params.set('title', query.title);
-    if (query.author) params.set('author', query.author);
-    if (query.isbn) params.set('isbn', query.isbn);
-    params.set('limit', opts.maxResults.toString());
+    if (query.title) params.set("title", query.title);
+    if (query.author) params.set("author", query.author);
+    if (query.isbn) params.set("isbn", query.isbn);
+    params.set("limit", opts.maxResults.toString());
 
     const url = `${OL_SEARCH_URL}?${params.toString()}`;
     const response = await fetchWithTimeout(url, opts);
 
     if (!response.ok) {
       return err({
-        type: 'NETWORK_ERROR',
-        provider: 'open-library',
+        type: "NETWORK_ERROR",
+        provider: "open-library",
         message: `Search failed with status ${response.status}`,
       });
     }
@@ -134,15 +145,15 @@ const fetchBySearch = async (
   } catch (error) {
     if (error instanceof SyntaxError) {
       return err({
-        type: 'PARSE_ERROR',
-        provider: 'open-library',
-        message: 'Failed to parse response JSON',
+        type: "PARSE_ERROR",
+        provider: "open-library",
+        message: "Failed to parse response JSON",
       });
     }
     return err({
-      type: 'NETWORK_ERROR',
-      provider: 'open-library',
-      message: error instanceof Error ? error.message : 'Unknown error',
+      type: "NETWORK_ERROR",
+      provider: "open-library",
+      message: error instanceof Error ? error.message : "Unknown error",
     });
   }
 };

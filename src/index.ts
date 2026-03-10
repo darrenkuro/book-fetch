@@ -1,4 +1,4 @@
-export { searchBooks, searchOpenLibrary, searchGoogleBooks } from './search.js';
+export { searchBooks, searchOpenLibrary, searchGoogleBooks } from "./search.js";
 
 export type {
   SearchQuery,
@@ -7,4 +7,4 @@ export type {
   CoverImage,
   BookResult,
   BookFetchError,
-} from './types.js';
+} from "./types.js";
