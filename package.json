@@ -1,5 +1,5 @@
 {
-  "name": "@darrenkuro/book-meta",
+  "name": "@darrenkuro/meta-fetch",
   "version": "0.1.0",
   "type": "module",
   "main": "dist/index.js",
